@@ -1,0 +1,63 @@
+# 项目级 Codex 配置。此处 agents.*.description 仅用于简短路由；完整职责与硬边界位于对应角色文件。
+approval_policy = "on-request"
+reasoning_effort = "high"
+default_permissions = "project-read-only"
+
+[permissions.project-read-only]
+extends = ":read-only"
+network.enabled = false
+# 实现角色使用 permissions profile 作为默认与纵深防御。父线程的 live sandbox/approval override
+# 会在 spawn 时重放，因此父线程仍必须以兼容权限启动；不兼容时子 Agent 必须拒绝写入。
+[permissions.frontend]
+extends = ":workspace"
+network.enabled = false
+[permissions.frontend.filesystem.":workspace_roots"]
+"." = "read"
+"frontend" = "write"
+"backend" = "deny"
+".codex" = "deny"
+"AGENTS.md" = "deny"
+
+[permissions.backend]
+extends = ":workspace"
+network.enabled = false
+[permissions.backend.filesystem.":workspace_roots"]
+"." = "read"
+"backend" = "write"
+"frontend" = "deny"
+".codex" = "deny"
+"AGENTS.md" = "deny"
+
+[permissions.agent-engineer]
+extends = ":workspace"
+network.enabled = false
+[permissions.agent-engineer.filesystem.":workspace_roots"]
+"." = "read"
+"AGENTS.md" = "write"
+".codex" = "write"
+"frontend" = "deny"
+"backend" = "deny"
+
+[agents]
+max_threads = 6
+max_depth = 1
+
+[agents.planner]
+description = "只读规划：复杂度决策、架构、风险预算、契约与验收"
+config_file = 'agents/planner.toml'
+
+[agents.frontend]
+description = "前端实现：仅修改 frontend 并完成 Vue 3/TypeScript 验证"
+config_file = 'agents/frontend.toml'
+
+[agents.backend]
+description = "后端实现：仅修改 backend 并完成 FastAPI/数据库/任务验证"
+config_file = 'agents/backend.toml'
+
+[agents.agent_engineer]
+description = "Agent 工程：维护受限基础设施并交付完整 Agent 生命周期能力"
+config_file = 'agents/agent_engineer.toml'
+
+[agents.reviewer]
+description = "只读审查：范围、安全、评测、可靠性与生产治理门禁"
+config_file = 'agents/reviewer.toml'
